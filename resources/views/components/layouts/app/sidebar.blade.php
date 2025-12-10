@@ -7,13 +7,40 @@
         <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
-            <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
-                <x-app-logo />
-            </a>
+            @php
+                $user = auth()->user();
+                if ($user->hasRole('super-admin')) {
+                    $dashboardRoute = route('superadmin.dashboard');
+                } elseif ($user->hasRole('admin')) {
+                    $dashboardRoute = route('admin.dashboard');
+                } else {
+                    $dashboardRoute = route('user.dashboard');
+                }
+            @endphp
 
+            <a href="{{ $dashboardRoute }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
             <flux:navlist variant="outline">
                 <flux:navlist.group :heading="__('Platform')" class="grid">
-                    <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
+                    @php
+                        if ($user->hasRole('super-admin')) {
+                            $dash = route('superadmin.dashboard');
+                            $current = request()->routeIs('superadmin.dashboard');
+                        } elseif ($user->hasRole('admin')) {
+                            $dash = route('admin.dashboard');
+                            $current = request()->routeIs('admin.dashboard');
+                        } else {
+                            $dash = route('user.dashboard');
+                            $current = request()->routeIs('user.dashboard');
+                        }
+                    @endphp
+
+                    <flux:navlist.item 
+                        icon="home" 
+                        href="{{ $dash }}" 
+                        :current="$current" 
+                        wire:navigate
+                    >{{ __('Dashboard') }}</flux:navlist.item>
+
                 </flux:navlist.group>
             </flux:navlist>
 
