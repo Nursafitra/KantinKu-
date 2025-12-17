@@ -10,9 +10,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
-use Laravel\Fortify\Contracts\LoginResponse;
-use Laravel\Fortify\Contracts\RegisterResponse;
+use Laravel\Fortify\Contracts\LoginResponse; 
+use Laravel\Fortify\Contracts\RegisterResponse; 
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
+
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -33,6 +34,40 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureViews();
         $this->configureRateLimiting();
 
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = \App\Models\User::where('email', $request->email)->first();
+
+            // Jika user tidak ditemukan → salah login seperti biasa
+            if (! $user) {
+                return null;
+            }
+
+            // Jika user sudah diblokir
+            if ($user->is_blocked) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    Fortify::username() => 'Akun Anda diblokir karena terlalu banyak percobaan login.',
+                ]);
+            }
+
+            // Jika password benar → reset failed_attempts
+            if (\Hash::check($request->password, $user->password)) {
+                $user->failed_attempts = 0;
+                $user->save();
+                return $user;
+            }
+
+            // Jika password salah → increment failed attempts
+            $user->failed_attempts += 1;
+
+            // Jika gagal 4 kali → blokir
+            if ($user->failed_attempts >= 4) {
+                $user->is_blocked = true;
+            }
+
+            $user->save();
+
+            return null; // tetap gagal login
+        });
 
         $this->app->singleton(LoginResponse::class, function () {
             return new class implements LoginResponse {
@@ -41,7 +76,7 @@ class FortifyServiceProvider extends ServiceProvider
                     $user = $request->user();
 
                     if ($user->hasRole('super-admin')) {
-                        return redirect('/superadmin/dashboard');
+                        return redirect('/super-admin/dashboard');
                     }
 
                     if ($user->hasRole('admin')) {
@@ -57,17 +92,19 @@ class FortifyServiceProvider extends ServiceProvider
             return new class implements RegisterResponse {
                 public function toResponse($request)
                 {
-                    $user = $request->user();
+                    // $user = $request->user();
 
-                    if ($user->hasRole('super-admin')) {
-                        return redirect('/superadmin/dashboard');
-                    }
+                    // if ($user->hasRole('super-admin')) {
+                    //     return redirect('/super-admin/dashboard');
+                    // }
 
-                    if ($user->hasRole('admin')) {
-                        return redirect('/admin/dashboard');
-                    }
+                    // if ($user->hasRole('admin')) {
+                    //     return redirect('/admin/dashboard');
+                    // }
 
-                    return redirect('/user/dashboard');
+                    // return redirect('/user/dashboard');
+
+                    return redirect('/verify-email');
                 }
             };
         });
@@ -90,8 +127,6 @@ class FortifyServiceProvider extends ServiceProvider
                 }
             };
         });
-
-
     }
 
     /**

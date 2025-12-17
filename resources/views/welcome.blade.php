@@ -15,42 +15,56 @@
         body{
             font-family: Arial, sans-serif;
             background: #F8F4EC;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
         }
 
-        /* BAGIAN ATAS (WARNA PINK) */
-        .header{
+        /* CARD UTAMA */
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            max-width: 900px;
             width: 100%;
-            background: #F8F4EC;
-            padding: 50px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
             flex-wrap: wrap;
+            overflow: hidden;
+        }
+
+        /* BAGIAN KIRI */
+        .left-content {
+            flex: 1;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .left-content h1{
-            color: black;
+            color: #000;
             font-size: 48px;
             font-weight: 700;
         }
 
         .left-content p{
-            color: black;
-            font-size: 24px;
+            color: #000;
+            font-size: 20px;
             margin-top: 8px;
         }
 
         .btn-group{
-            margin-top: 40px;
+            margin-top: 30px;
             display: flex;
-            gap: 25px;
+            gap: 20px;
         }
 
         .btn-box{
-            padding: 18px 32px;
+            padding: 16px 32px;
             background: linear-gradient(135deg, #FFB6C1, #F4978E);
             color: #fff;
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
             border-radius: 12px;
             border: none;
@@ -61,6 +75,7 @@
             align-items: center;
             justify-content: center;
             box-shadow: 0 5px 15px rgba(255, 150, 150, 0.4);
+            text-decoration: none;
         }
 
         .btn-box:hover{
@@ -68,33 +83,44 @@
             box-shadow: 0 12px 25px rgba(255, 120, 120, 0.45);
         }
 
-        /* BAGIAN BAWAH */
-        .bottom{
-            width: 100%;
-            overflow: hidden;
-            background: transparent;
+        /* BAGIAN KANAN - LOGO */
+        .logo {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: #F8F4EC;
         }
 
-        .bottom img{
+        .logo img{
+            max-width: 300px;
             width: 100%;
             height: auto;
-            display: block;
-            object-fit: cover;
         }
 
         /* RESPONSIVE */
         @media(max-width: 768px){
-            .header{
+            .card {
                 flex-direction: column;
-                text-align: center;
+                max-width: 95%;
             }
 
-            .btn-group{
+            .left-content {
+                text-align: center;
+                padding: 30px 20px;
+            }
+
+            .btn-group {
                 justify-content: center;
             }
 
-            .logo{
-                margin-top: 30px;
+            .logo {
+                padding: 20px;
+            }
+
+            .logo img {
+                max-width: 250px;
             }
         }
     </style>
@@ -102,22 +128,24 @@
 </head>
 <body>
 
-<div class="header">
+<div class="card">
+    <!-- KIRI -->
     <div class="left-content">
         <h1>KANTIN KU</h1>
-        <p>Sistem pemesanan makanan tanpa antre, lebih efisien</p>
+        <p>Sistem pemesanan makanan <br> tanpa antre, lebih efisien</p>
+        <br>
         <p>Mulai Pesan Sekarang</p>
 
         <div class="btn-group">
-            <!-- tombol login -->
             <a href="{{ route('login') }}" class="btn-box">Masuk</a>
-
-            <!-- tombol register -->
             <a href="{{ route('register') }}" class="btn-box">Daftar</a>
         </div>
     </div>
 
-    <div class="logo"></div>
+    <!-- KANAN -->
+    <div class="logo">
+        <img src="{{ asset('logo.png') }}" alt="Kantin Ku Logo">
+    </div>
 </div>
 
 </body>
